@@ -22,7 +22,8 @@ on:
         default: false
         type: boolean
   schedule:
-    - cron: '0 10 * * *'
+  - cron: '15 5 * * *'
+    timezone: 'Asia/Tokyo'
 jobs:
   update-submodules:
     if: github.event_name == 'schedule'
