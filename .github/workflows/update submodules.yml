@@ -44,7 +44,7 @@ jobs:
         env:
           BEFORE_HASH: ${{ steps.before.outputs.hash }}
         run: |
-          TARGET_FILE=media-autobuild_suite/media-autobuild_suite.bat"
+          TARGET_FILE="media-autobuild_suite/media-autobuild_suite.bat"
 
           if [ -f "$TARGET_FILE" ]; then
             AFTER_HASH=$(sha256sum "$TARGET_FILE" | cut -d ' ' -f1)
