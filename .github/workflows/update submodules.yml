@@ -75,8 +75,9 @@ jobs:
           git commit -m "Update submodules at $(date '+%Y-%m-%d %H:%M:%S')"
 
       - name: Push changes
-        if: steps.status.outputs.changed == 'true' && steps.detect.outputs.special_changed == 'false'
-        run: git push origin HEAD:${GITHUB_REF_NAME}
+        uses: ad-m/github-push-action@master
+        with:
+          branch: ${{ github.ref }}
 
       # 特定ファイルが変更された場合はPRを作成・更新
       - name: Create Pull Request
