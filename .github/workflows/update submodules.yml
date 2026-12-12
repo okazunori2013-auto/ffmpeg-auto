@@ -1,32 +1,97 @@
+
 name: update submodules
+
 on:
   workflow_call:
   workflow_dispatch:
+
 permissions:
   contents: write
+  pull-requests: write
+
 jobs:
   update-submodules:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v3 
+        uses: actions/checkout@v4
         with:
           submodules: recursive
-          persist-credentials: false
+          persist-credentials: true
+
+      # 更新前のファイルのハッシュを保存
+      - name: Check file before update
+        id: before
+        run: |
+          TARGET_FILE="media-autobuild_suite/media-autobuild_suite.bat"
+
+          if [ -f "$TARGET_FILE" ]; then
+            HASH=$(sha256sum "$TARGET_FILE" | cut -d ' ' -f1)
+          else
+            HASH="MISSING"
+          fi
+
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+
+      # サブモジュールを更新
       - name: Update submodules
-        id: update
         run: git submodule update --remote --recursive
-      - name: Run git status
+
+      # 更新後のファイルと比較
+      - name: Check file after update
+        id: detect
+        env:
+          BEFORE_HASH: ${{ steps.before.outputs.hash }}
+        run: |
+          TARGET_FILE=media-autobuild_suite/media-autobuild_suite.bat"
+
+          if [ -f "$TARGET_FILE" ]; then
+            AFTER_HASH=$(sha256sum "$TARGET_FILE" | cut -d ' ' -f1)
+          else
+            AFTER_HASH="MISSING"
+          fi
+
+          if [ "$BEFORE_HASH" != "$AFTER_HASH" ]; then
+            echo "special_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "special_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check git status
         id: status
-        run: echo "status=$(git status -s)" >> $GITHUB_OUTPUT
-      - name: Add and commit files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit changes
+        if: steps.status.outputs.changed == 'true' && steps.detect.outputs.special_changed == 'false'
         run: |
           git add .
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git commit -m "Update submodules at $(date "+DATE: %Y-%m-%d TIME: %H:%M:%S")"
-        if: ${{ steps.status.outputs.status}}
+          git commit -m "Update submodules at $(date '+%Y-%m-%d %H:%M:%S')"
+
       - name: Push changes
-        uses: ad-m/github-push-action@master
+        if: steps.status.outputs.changed == 'true' && steps.detect.outputs.special_changed == 'false'
+        run: git push origin HEAD:${GITHUB_REF_NAME}
+
+      # 特定ファイルが変更された場合はPRを作成・更新
+      - name: Create Pull Request
+        if: steps.status.outputs.changed == 'true' && steps.detect.outputs.special_changed == 'true'
+        uses: peter-evans/create-pull-request@v7
         with:
-          branch: ${{ github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/update-submodules
+          delete-branch: true
+          commit-message: "Update submodules"
+          title: "Update submodules (media-autobuild_suite.bat changed)"
+          body: |
+            media-autobuild_suite.bat has been updated.
+
+            This PR updates the submodules.
+          base: ${{ github.event.repository.default_branch }}
+
