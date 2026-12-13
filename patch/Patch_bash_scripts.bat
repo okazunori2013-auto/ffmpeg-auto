@@ -8,3 +8,5 @@ rem for fix build
 sed -i 's!s:LIBPATH_lib(ass^|av(^|device^|filter))!s:LIBPATH_(lib)?(ffmpeg^|ass^|av^|archive^|bluray^|jpegxl(^|device^|filter))!g' media-autobuild_suite/build/media-suite_compile.sh
 unix2dos media-autobuild_suite/media-autobuild_suite.bat
 
+
+git am --3way --no-gpg-sign --directory=media-autobuild_suite https://github.com/m-ab-s/media-autobuild_suite/pull/3321.patch 
