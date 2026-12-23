@@ -11,3 +11,4 @@ unix2dos media-autobuild_suite/media-autobuild_suite.bat
 git -C media-autobuild_suite config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git -C media-autobuild_suite config --local user.name "github-actions[bot]"
 curl -L https://github.com/m-ab-s/media-autobuild_suite/pull/3321.patch | git -C media-autobuild_suite am --3way --no-gpg-sign
+curl -L https://github.com/m-ab-s/media-autobuild_suite/pull/3343.patch | git -C media-autobuild_suite am --3way --no-gpg-sign
