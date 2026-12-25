@@ -3,6 +3,7 @@ permissions:
   contents: write
   actions: read
   packages: read
+  pull-requests: write
 concurrency:
   group: build-${{ github.ref }}-${{ inputs.use-old-artifacts }}
   cancel-in-progress: true
